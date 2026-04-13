@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rahma Yasser — Flutter Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --accent: #7C6FFF;
+    --accent2: #FF6B9D;
+    --accent3: #00E5CC;
+    --text: #f0f0f8;
+    --text-dim: #8888aa;
+    --border: rgba(124,111,255,0.18);
+    --glow: rgba(124,111,255,0.25);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: .4;
+  }
+
+  /* ── GRADIENT BLOBS ── */
+  .blob {
+    position: fixed; border-radius: 50%;
+    filter: blur(100px); pointer-events: none; z-index: 0;
+  }
+  .blob-1 { width: 500px; height: 500px; background: rgba(124,111,255,0.12); top: -100px; left: -100px; }
+  .blob-2 { width: 400px; height: 400px; background: rgba(255,107,157,0.08); bottom: 10%; right: -80px; }
+  .blob-3 { width: 300px; height: 300px; background: rgba(0,229,204,0.07); top: 50%; left: 40%; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 20px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(10,10,15,0.75);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.1rem; letter-spacing: 0.04em;
+    color: var(--text);
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 36px; }
+  .nav-links a {
+    color: var(--text-dim); text-decoration: none;
+    font-size: 0.88rem; font-weight: 500; letter-spacing: 0.04em;
+    transition: color .25s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ── SECTIONS ── */
+  section { position: relative; z-index: 1; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: grid; place-items: center;
+    padding: 120px 60px 80px;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(124,111,255,0.1);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 18px;
+    font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600;
+    margin-bottom: 32px;
+    animation: fadeUp .7s ease both;
+  }
+  .hero-eyebrow::before {
+    content: ''; width: 6px; height: 6px;
+    background: var(--accent); border-radius: 50%;
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .4; transform: scale(0.6); }
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 800; line-height: 1.05;
+    letter-spacing: -0.03em;
+    animation: fadeUp .8s .1s ease both;
+  }
+  h1 .name-accent {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    margin-top: 24px;
+    font-size: 1.15rem; color: var(--text-dim); max-width: 540px;
+    margin-left: auto; margin-right: auto;
+    animation: fadeUp .8s .2s ease both;
+  }
+  .hero-cta {
+    margin-top: 48px; display: flex; gap: 16px;
+    justify-content: center; flex-wrap: wrap;
+    animation: fadeUp .8s .3s ease both;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 32px; border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500; font-size: 0.95rem;
+    text-decoration: none; transition: all .25s; cursor: pointer;
+    border: none;
+  }
+  .btn-primary {
+    background: var(--accent); color: #fff;
+    box-shadow: 0 0 30px rgba(124,111,255,0.35);
+  }
+  .btn-primary:hover {
+    background: #9387ff;
+    box-shadow: 0 0 45px rgba(124,111,255,0.5);
+    transform: translateY(-2px);
+  }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  /* ── SCROLL INDICATOR ── */
+  .scroll-hint {
+    position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: var(--text-dim); font-size: 0.75rem; letter-spacing: 0.1em;
+    text-transform: uppercase; animation: fadeUp 1s .6s ease both;
+  }
+  .scroll-line {
+    width: 1px; height: 48px; background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollLine 1.8s ease infinite;
+  }
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* ── ABOUT ── */
+  #about {
+    padding: 100px 60px;
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: 80px; align-items: center;
+  }
+  .about-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin-bottom: 16px;
+  }
+  .about-heading {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 700; line-height: 1.2; margin-bottom: 24px;
+  }
+  .about-text { color: var(--text-dim); line-height: 1.9; font-size: 1rem; }
+  .about-text p + p { margin-top: 16px; }
+
+  .stats-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px 24px;
+    position: relative; overflow: hidden;
+    transition: border-color .3s, transform .3s;
+  }
+  .stat-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .stat-card::before {
+    content: ''; position: absolute;
+    inset: 0; background: radial-gradient(circle at top right, var(--glow), transparent 70%);
+    opacity: 0; transition: opacity .3s;
+  }
+  .stat-card:hover::before { opacity: 1; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.4rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label { font-size: 0.85rem; color: var(--text-dim); margin-top: 4px; }
+
+  /* ── SKILLS ── */
+  #skills {
+    padding: 100px 60px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+  .section-header { text-align: center; margin-bottom: 64px; }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800; letter-spacing: -0.02em; margin-top: 8px;
+  }
+
+  .skills-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+  }
+  .skill-group {
+    background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 32px 28px;
+    transition: border-color .3s, transform .3s;
+  }
+  .skill-group:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .skill-group-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: grid; place-items: center;
+    font-size: 1.4rem; margin-bottom: 18px;
+  }
+  .icon-flutter { background: rgba(124,111,255,0.15); }
+  .icon-lang { background: rgba(0,229,204,0.12); }
+  .icon-other { background: rgba(255,107,157,0.12); }
+
+  .skill-group h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700; margin-bottom: 20px;
+    letter-spacing: 0.02em;
+  }
+  .skill-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pill {
+    padding: 6px 16px; border-radius: 100px;
+    font-size: 0.82rem; font-weight: 500;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    color: var(--text-dim);
+    transition: all .25s;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--accent); }
+  .pill.primary {
+    background: rgba(124,111,255,0.15);
+    border-color: rgba(124,111,255,0.4);
+    color: #b8b0ff;
+  }
+
+  /* ── PROJECTS ── */
+  #projects { padding: 100px 60px; }
+  .projects-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 28px; max-width: 1100px; margin: 0 auto;
+  }
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 36px 32px; position: relative; overflow: hidden;
+    transition: border-color .3s, transform .3s;
+    display: flex; flex-direction: column;
+  }
+  .project-card:hover { border-color: var(--accent); transform: translateY(-6px); }
+  .project-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at top left, var(--glow), transparent 60%);
+    opacity: 0; transition: opacity .3s;
+  }
+  .project-card:hover::before { opacity: 1; }
+  .project-tag {
+    display: inline-block;
+    font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+    font-weight: 700; color: var(--accent);
+    margin-bottom: 18px;
+  }
+  .project-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.25rem; font-weight: 700; margin-bottom: 12px;
+  }
+  .project-card p { color: var(--text-dim); font-size: 0.92rem; line-height: 1.7; flex: 1; }
+  .project-tech {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 24px;
+  }
+  .tech-tag {
+    font-size: 0.75rem; padding: 4px 12px;
+    border-radius: 100px;
+    background: rgba(124,111,255,0.1);
+    color: var(--accent); font-weight: 500;
+  }
+  .project-num {
+    position: absolute; top: 28px; right: 28px;
+    font-family: 'Syne', sans-serif;
+    font-size: 3rem; font-weight: 800; opacity: 0.05;
+    color: var(--accent); line-height: 1;
+  }
+
+  /* ── CONTACT ── */
+  #contact {
+    padding: 100px 60px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .contact-inner {
+    max-width: 640px; margin: 0 auto; text-align: center;
+  }
+  .contact-inner .section-title { margin-bottom: 16px; }
+  .contact-desc { color: var(--text-dim); font-size: 1rem; margin-bottom: 48px; }
+  .contact-links {
+    display: flex; flex-direction: column; gap: 16px; align-items: center;
+  }
+  .contact-link {
+    display: flex; align-items: center; gap: 16px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 28px; width: 100%; max-width: 420px;
+    text-decoration: none; color: var(--text);
+    transition: all .25s; position: relative; overflow: hidden;
+  }
+  .contact-link:hover {
+    border-color: var(--accent);
+    transform: translateX(6px);
+    background: rgba(124,111,255,0.07);
+  }
+  .contact-link-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+  .contact-link-text { text-align: left; }
+  .contact-link-label { font-size: 0.75rem; color: var(--text-dim); letter-spacing: 0.06em; }
+  .contact-link-value { font-weight: 500; font-size: 0.95rem; margin-top: 2px; }
+  .contact-arrow {
+    margin-left: auto; color: var(--text-dim); font-size: 1rem;
+    transition: transform .25s, color .25s;
+  }
+  .contact-link:hover .contact-arrow { transform: translateX(4px); color: var(--accent); }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 32px 60px;
+    text-align: center; font-size: 0.8rem;
+    color: var(--text-dim); border-top: 1px solid var(--border);
+    position: relative; z-index: 1;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    #hero { padding: 100px 24px 80px; }
+    #about { grid-template-columns: 1fr; padding: 80px 24px; gap: 48px; }
+    #skills, #projects, #contact { padding: 80px 24px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    footer { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- BLOBS -->
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">R<span>.</span>Yasser</div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div>
+    <div class="hero-eyebrow">Available for opportunities</div>
+    <h1>
+      Hi, I'm<br>
+      <span class="name-accent">Rahma Yasser</span>
+    </h1>
+    <p class="hero-sub">
+      Flutter Developer & Computer Science graduate crafting elegant mobile experiences with clean, purposeful code.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary">View My Work →</a>
+      <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="reveal">
+    <div class="about-label">About Me</div>
+    <h2 class="about-heading">Building the future,<br>one widget at a time.</h2>
+    <div class="about-text">
+      <p>I'm a fourth-year Computer Science & AI student at my university, graduating in 2025. My passion lies in cross-platform mobile development — I love how Flutter lets me write once and ship everywhere, without compromising on UI quality.</p>
+      <p>Beyond mobile, I have a solid foundation in C++, Python, and problem-solving that shapes how I think about software engineering challenges. I care about writing code that is clean, maintainable, and intuitive.</p>
+    </div>
+  </div>
+  <div class="stats-grid reveal">
+    <div class="stat-card">
+      <div class="stat-num">4th</div>
+      <div class="stat-label">Year — CS & AI</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">2026</div>
+      <div class="stat-label">Graduation Year</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">3+</div>
+      <div class="stat-label">Languages Mastered</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">📱</div>
+      <div class="stat-label">Flutter-Focused Track</div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <div class="about-label">What I Know</div>
+      <h2 class="section-title">Skills & Technologies</h2>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-group reveal">
+        <div class="skill-group-icon icon-flutter">📱</div>
+        <h3>Flutter & Mobile</h3>
+        <div class="skill-pills">
+          <span class="pill primary">Flutter</span>
+          <span class="pill primary">Dart</span>
+          <span class="pill">Widgets</span>
+          <span class="pill">State Management</span>
+          <span class="pill">Cross-platform</span>
+          <span class="pill">Mobile UI</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="skill-group-icon icon-lang">⚙️</div>
+        <h3>Programming Languages</h3>
+        <div class="skill-pills">
+          <span class="pill primary">Dart</span>
+          <span class="pill primary">Python</span>
+          <span class="pill primary">C++</span>
+          <span class="pill">OOP</span>
+          <span class="pill">Data Structures</span>
+          <span class="pill">Algorithms</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="skill-group-icon icon-other">🛠️</div>
+        <h3>Other Skills</h3>
+        <div class="skill-pills">
+          <span class="pill primary">XML</span>
+          <span class="pill">Problem Solving</span>
+          <span class="pill">Git</span>
+          <span class="pill">UI/UX Basics</span>
+          <span class="pill">Artificial Intelligence</span>
+          <span class="pill">Software Engineering</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-inner" style="max-width:1100px;margin:0 auto;">
+    <div class="section-header reveal">
+      <div class="about-label">My Work</div>
+      <h2 class="section-title">Featured Projects</h2>
+    </div>
+    <div class="projects-grid">
+      <div class="project-card reveal">
+        <div class="project-num">01</div>
+        <div class="project-tag">Flutter App</div>
+        <h3>Task Manager App</h3>
+        <p>A clean, intuitive productivity app built with Flutter featuring task creation, priority levels, and a smooth animated UI. Demonstrates core Flutter state management and custom widget design.</p>
+        <div class="project-tech">
+          <span class="tech-tag">Flutter</span>
+          <span class="tech-tag">Dart</span>
+          <span class="tech-tag">Provider</span>
+        </div>
+      </div>
+      <div class="project-card reveal">
+        <div class="project-num">02</div>
+        <div class="project-tag">Mobile UI</div>
+        <h3>E-Commerce UI Kit</h3>
+        <p>A polished set of Flutter screens for an e-commerce app — product listing, cart, checkout flow — with pixel-perfect layouts and reusable component architecture.</p>
+        <div class="project-tech">
+          <span class="tech-tag">Flutter</span>
+          <span class="tech-tag">Dart</span>
+          <span class="tech-tag">XML</span>
+        </div>
+      </div>
+      <div class="project-card reveal">
+        <div class="project-num">03</div>
+        <div class="project-tag">Python / AI</div>
+        <h3>Data Analysis Script</h3>
+        <p>Python script that processes and visualizes datasets using pandas and matplotlib. Built as part of AI coursework to explore real-world data patterns and derive insights.</p>
+        <div class="project-tech">
+          <span class="tech-tag">Python</span>
+          <span class="tech-tag">Pandas</span>
+          <span class="tech-tag">Matplotlib</span>
+        </div>
+      </div>
+    </div>
+    <p style="text-align:center;color:var(--text-dim);margin-top:40px;font-size:0.9rem;" class="reveal">
+      🚀 More projects coming soon — currently working on expanding my Flutter portfolio.
+    </p>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="reveal">
+      <div class="about-label" style="text-align:center;margin-bottom:8px;">Let's Connect</div>
+      <h2 class="section-title">Get In Touch</h2>
+      <p class="contact-desc">I'm open to internship opportunities, freelance projects, and collaboration. Feel free to reach out!</p>
+    </div>
+    <div class="contact-links reveal">
+      <a href="https://www.linkedin.com/in/rahmayasser998/" target="_blank" class="contact-link">
+        <div class="contact-link-icon" style="background:rgba(10,102,194,0.2);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#0A66C2"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </div>
+        <div class="contact-link-text">
+          <div class="contact-link-label">LinkedIn</div>
+          <div class="contact-link-value">linkedin.com/in/rahmayasser998</div>
+        </div>
+        <div class="contact-arrow">→</div>
+      </a>
+      <a href="mailto:rahmayasser747@gmail.com" class="contact-link">
+        <div class="contact-link-icon" style="background:rgba(124,111,255,0.15);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C6FFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div class="contact-link-text">
+          <div class="contact-link-label">Email</div>
+          <div class="contact-link-value">rahma.yasser@example.com</div>
+        </div>
+        <div class="contact-arrow">→</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Designed & built with ♥ — Rahma Yasser © 2026</p>
+</footer>
+
+<script>
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
